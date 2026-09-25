@@ -179,7 +179,7 @@ const Index = () => {
           <a
             href="/"
             className="home-nav__logo"
-            aria-label="English Tutor AI home"
+            aria-label="EnglishAI home"
             onClick={(e) => {
               if (window.scrollY > 80) {
                 // User is scrolled down — go to top smoothly, no reload

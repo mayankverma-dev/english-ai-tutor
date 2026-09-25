@@ -642,7 +642,7 @@ const Profile = () => {
       <footer className="bg-background border-t border-border mt-8">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center">
           <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} English Tutor AI. Your data is private and secure.
+            © {new Date().getFullYear()} EnglishAI. Your data is private and secure.
           </p>
         </div>
       </footer>

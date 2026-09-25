@@ -135,7 +135,7 @@ const Login = () => {
         
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-semibold text-primary">
-            <Sparkles className="w-3 h-3" /> Lexicon AI
+            <Sparkles className="w-3 h-3" /> EnglishAI
           </div>
           <ModeToggle />
         </div>
@@ -197,7 +197,7 @@ const Login = () => {
                   </div>
                   <div>
                     <CardTitle className="text-xl font-bold font-display text-foreground tracking-tight">
-                      Sign In to Lexicon
+                      Sign In to EnglishAI
                     </CardTitle>
                     <CardDescription className="text-xs text-muted-foreground mt-0.5">
                       Enter your credentials to access your workspace
@@ -327,7 +327,7 @@ const Login = () => {
 
       {/* Compact Footer */}
       <footer className="w-full py-2 text-center text-[11px] text-muted-foreground border-t border-border/40 bg-background/50 backdrop-blur-md relative z-20 flex-shrink-0">
-        &copy; {new Date().getFullYear()} Lexicon AI Tutor. All rights reserved.
+        &copy; {new Date().getFullYear()} EnglishAI. All rights reserved.
       </footer>
     </div>
   );

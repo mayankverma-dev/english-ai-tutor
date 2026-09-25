@@ -83,8 +83,8 @@ const Dashboard = () => {
                 <BookOpen className="w-4 h-4 text-white" />
               </div>
               <div className="flex flex-col">
-                <span className="text-base font-black font-display tracking-tight text-foreground flex items-center gap-1.5">
-                  Lexicon <span className="gradient-text">AI</span>
+                <span className="text-base font-black font-display tracking-tight text-foreground flex items-center">
+                  English<span className="gradient-text">AI</span>
                 </span>
               </div>
             </div>
@@ -326,7 +326,7 @@ const Dashboard = () => {
       {/* Footer */}
       <footer className="w-full border-t border-border/50 bg-background/50 backdrop-blur-md mt-12 py-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} Lexicon AI Tutor. Empowering Linguistic Mastery.</p>
+          <p>&copy; {new Date().getFullYear()} EnglishAI. Empowering Linguistic Mastery.</p>
           <div className="flex space-x-6">
             <Link to="/privacy-policy" className="hover:text-primary transition-colors">Privacy Policy</Link>
             <Link to="/terms-of-service" className="hover:text-primary transition-colors">Terms of Service</Link>
