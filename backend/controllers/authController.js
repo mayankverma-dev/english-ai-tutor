@@ -85,7 +85,7 @@ exports.updateProfile = async (req, res) => {
   }
 };
 
-const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+const client = new OAuth2Client();
 
 exports.register = async (req, res) => {
   try {
@@ -116,6 +116,12 @@ exports.login = async (req, res) => {
 
     if (!user) return res.status(400).json({ msg: 'Invalid' });
 
+    if (!user.passwordHash) {
+      return res.status(400).json({
+        msg: 'This account uses Google Sign-In. Please continue with Google.',
+      });
+    }
+
     const ok = await bcrypt.compare(password, user.passwordHash);
     if (!ok) return res.status(400).json({ msg: 'Invalid' });
 
@@ -136,17 +142,37 @@ exports.googleLogin = async (req, res) => {
   try {
     const { token } = req.body; // Get token from frontend
 
+    if (!token || typeof token !== 'string') {
+      return res.status(400).json({ msg: 'Google ID token is required' });
+    }
+
+    if (!process.env.GOOGLE_CLIENT_ID) {
+      return res.status(500).json({ msg: 'Google OAuth is not configured on the server' });
+    }
+
     // 1. Verify the token with Google
-    const ticket = await client.verifyIdToken({
-      idToken: token,
-      audience: process.env.GOOGLE_CLIENT_ID,
-    });
+    let ticket;
+    try {
+      ticket = await client.verifyIdToken({
+        idToken: token,
+        audience: process.env.GOOGLE_CLIENT_ID,
+      });
+    } catch (verifyErr) {
+      console.error('Google token verification failed:', verifyErr.message);
+      return res.status(401).json({ msg: 'Invalid or expired Google token' });
+    }
 
     // 2. Get user info from the payload
-    const { name, email, sub } = ticket.getPayload(); // 'sub' is the Google unique ID
+    const payload = ticket.getPayload();
+    if (!payload || !payload.email || !payload.email_verified) {
+      return res.status(401).json({ msg: 'Google account email is not verified' });
+    }
+
+    const { name, email, sub } = payload; // 'sub' is the Google unique ID
+    const normalizedEmail = email.toLowerCase();
 
     // 3. Check if user exists in your DB
-    let user = await User.findOne({ email: email.toLowerCase() });
+    let user = await User.findOne({ email: normalizedEmail });
 
     if (user) {
       // Option: If user exists but has no googleId, you could link it here
@@ -158,7 +184,7 @@ exports.googleLogin = async (req, res) => {
       // 4. If user doesn't exist, create them (No password required)
       user = new User({
         name,
-        email: email.toLowerCase(),
+        email: normalizedEmail,
         passwordHash: null, // No password for Google users
         googleId: sub,
       });
@@ -179,7 +205,7 @@ exports.googleLogin = async (req, res) => {
       user: { id: user._id, name: user.name, email: user.email },
     });
   } catch (err) {
-    console.error(err);
+    console.error('Google login error:', err.message);
     res.status(500).json({ msg: 'Google login failed' });
   }
 };

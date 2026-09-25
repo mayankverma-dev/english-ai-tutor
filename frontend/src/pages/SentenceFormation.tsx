@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Send, Lightbulb, Award, TrendingUp, PenTool, CheckCircle2 } from 'lucide-react';
+import { Send, Lightbulb, Award, TrendingUp, PenTool, CheckCircle2, ArrowRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { API_BASE_URL } from '@/config/constants';
 import { Header } from '@/components/header';
@@ -68,10 +68,13 @@ const SentenceFormation = () => {
         body: JSON.stringify({ module, level, sequence: exercise.sequence, question: exercise.prompt, answer }),
       });
       const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || data.msg || 'Failed to submit answer');
+      }
       setEvaluation(data.evaluation);
-      toast({ title: 'Submitted!', description: `You earned ${data.points.pointsAwarded} points!` });
-    } catch (error) {
-      toast({ title: 'Error', description: 'Failed to submit answer', variant: 'destructive' });
+      toast({ title: 'Submitted!', description: `You earned ${data.points?.pointsAwarded ?? 0} points!` });
+    } catch (error: any) {
+      toast({ title: 'Error', description: error.message || 'Failed to submit answer', variant: 'destructive' });
     } finally {
       setSubmitting(false);
     }

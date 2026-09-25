@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -35,6 +35,26 @@ const Login = () => {
 
   // Theme Hook (to style the Google Button)
   const { resolvedTheme } = useTheme();
+
+  // Responsive pixel width for GoogleLogin (Google GSI requires px between 200 and 400)
+  const googleBtnRef = useRef<HTMLDivElement | null>(null);
+  const [googleBtnWidth, setGoogleBtnWidth] = useState<number>(320);
+
+  useEffect(() => {
+    const el = googleBtnRef.current;
+    if (!el) return;
+
+    const updateWidth = () => {
+      const next = Math.min(400, Math.max(200, Math.floor(el.clientWidth)));
+      if (next > 0) setGoogleBtnWidth(next);
+    };
+
+    updateWidth();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [user]);
 
   // Redirect if already logged in
   if (user) {
@@ -275,13 +295,13 @@ const Login = () => {
                   </div>
 
                   {/* Google OAuth Button */}
-                  <div className="flex justify-center w-full">
+                  <div ref={googleBtnRef} className="flex justify-center w-full">
                     <GoogleLogin
                       onSuccess={handleGoogleSuccess}
                       onError={handleGoogleFailure}
                       theme={resolvedTheme === 'dark' ? 'filled_black' : 'outline'}
                       text="continue_with"
-                      width="100%"
+                      width={googleBtnWidth}
                       shape="pill"
                     />
                   </div>

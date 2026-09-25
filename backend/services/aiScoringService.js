@@ -34,10 +34,14 @@ exports.evaluateWithAI = async (module, step, level, question, answer) => {
   const { maxScore, evaluationCriteria } = taskConfig;
   const levelWeight = scoringConfig.levelWeights[level] || 1.0;
 
-  const criteriaList = Object.keys(evaluationCriteria).join(', ');
+  const criteriaKeys = Object.keys(evaluationCriteria);
+  const criteriaList = criteriaKeys.join(', ');
+  const criteriaJsonExample = criteriaKeys
+    .map((key) => `    "${key}": <score_for_${key}>`)
+    .join(',\n');
 
   const prompt = `
-You are a highly experienced English teacher providing feedback for a student at the "${level}" level. The student is completing a "${stp}" exercise in a "${module}" module.
+You are a highly experienced English teacher providing feedback for a student at the "${level}" level. The student is completing a "${step}" exercise in a "${module}" module.
 
 **The Question Was:**
 ${question}
@@ -54,8 +58,7 @@ ${question}
 **JSON Output Format:**
 {
   "scores": {
-    "${Object.keys(evaluationCriteria)[0]}": <score_for_first_criterion>,
-    "${Object.keys(evaluationCriteria)[1]}": <score_for_second_criterion>
+${criteriaJsonExample}
   },
   "feedback": "<Your detailed feedback here>"
 }
@@ -76,12 +79,21 @@ ${question}
 
 
   for (const criterion in rubric.scores) {
-    if (evaluationCriteria.hasOwnProperty(criterion)) {
-      const score = rubric.scores[criterion];
+    if (Object.prototype.hasOwnProperty.call(evaluationCriteria, criterion)) {
+      const score = Number(rubric.scores[criterion]);
+      if (!Number.isFinite(score)) continue;
+      const clampedScore = Math.min(10, Math.max(0, score));
       const weight = evaluationCriteria[criterion];
-      weightedScoreSum += (score / 10) * weight;
+      weightedScoreSum += (clampedScore / 10) * weight;
       totalWeight += weight;
     }
+  }
+
+  if (totalWeight === 0) {
+    throw new Error(
+      'AI response did not include any valid criterion scores for: ' +
+        criteriaList
+    );
   }
 
   const finalScore = (weightedScoreSum / totalWeight) * maxScore;
